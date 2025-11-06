@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Detallado: Intercambiador de Calor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            padding: 20px;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 10%, transparent 10%);
+            background-size: 30px 30px;
+            animation: moveBackground 20s linear infinite;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 30px); }
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            position: relative;
+            z-index: 1;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content {
+            padding: 50px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            border-left: 6px solid #1e3c72;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section h2 {
+            color: #1e3c72;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #2a5298;
+            display: flex;
+            align-items: center;
+        }
+
+        .section h2::before {
+            content: "▶";
+            color: #2a5298;
+            margin-right: 15px;
+            font-size: 0.8em;
+        }
+
+        .section h3 {
+            color: #2c5364;
+            font-size: 1.5em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            padding-left: 20px;
+            border-left: 4px solid #2a5298;
+            background: rgba(255,255,255,0.5);
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+        }
+
+        .highlight-box strong {
+            color: #fff;
+            font-size: 1.1em;
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #d63447;
+        }
+
+        .success-box {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #0084ff;
+        }
+
+        ul {
+            margin: 20px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 12px 0;
+            padding-left: 15px;
+            position: relative;
+        }
+
+        li::marker {
+            color: #2a5298;
+            font-weight: bold;
+        }
+
+        .data-table {
+            width: 100%;
+            margin: 25px 0;
+            border-collapse: separate;
+            border-spacing: 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            background: white;
+        }
+
+        .data-table tr:hover td {
+            background: #f5f7fa;
+        }
+
+        .info-card {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #2a5298;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 25px;
+            font-size: 0.9em;
+            margin: 5px;
+            box-shadow: 0 3px 10px rgba(102,126,234,0.3);
+            transition: transform 0.2s;
+        }
+
+        .badge:hover {
+            transform: scale(1.05);
+        }
+
+        .formula {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .spec-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .spec-card h4 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline-item {
+            padding: 15px 30px;
+            background: white;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #2a5298;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .timeline-item h4 {
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            .content {
+                padding: 25px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 INTERCAMBIADOR DE CALOR TUBO Y CORAZA</h1>
+            <p>Análisis Técnico Detallado del Proyecto</p>
+            <p><em>Universidad Politécnica de Madrid - Escuela Técnica Superior de Ingenieros de Minas y Energía</em></p>
+            <p><strong>Autor:</strong> Óscar Mariño Díaz | <strong>Tutor:</strong> José Ángel Sanchidrián | <strong>Cotutor:</strong> Javier de la Puente Robles</p>
+        </header>
+
+        <div class="content">
+            
+            <!-- CONTEXTO DEL PROYECTO -->
+            <div class="section">
+                <h2>1. Contexto y Justificación del Proyecto</h2>
+                
+                <div class="highlight-box">
+                    <strong>🎯 Objetivo Principal:</strong> Diseñar un intercambiador de calor de tubos-carcasa con configuración 1-2 (1 paso en carcasa, 2 pasos en tubos) con cabezal flotante para una planta química de producción de ácido sulfúrico asociada a una fundición pirometalúrgica.
+                </div>
+
+                <h3>Proceso Industrial Completo:</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h4>1. Fundición Pirometalúrgica</h4>
+                        <p>Fusión del concentrado de metal sulfuroso → Generación de gases a altas temperaturas</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>2. Sistema de Filtración</h4>
+                        <p>Recirculación de gases mediante tuberías con filtros de mangas para partículas milimétricas/micrométricas</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>3. Planta de Contacto</h4>
+                        <p>Proceso químico: Agua + Gases sulfurosos + Electricidad → Ácido Sulfúrico (H₂SO₄)</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>4. Enfriamiento (Intercambiador)</h4>
+                        <p>Ácido sulfúrico de 70°C a 35°C para almacenamiento estable y menos corrosivo</p>
+                    </div>
+                </div>
+
+                <h3>Configuración del Sistema:</h3>
+                <div class="info-card">
+                    <ul>
+                        <li><strong>Líneas de producción:</strong> 3 líneas paralelas</li>
+                        <li><strong>Capacidad total:</strong> 1.020.000 kg de ácido/año</li>
+                        <li><strong>Capacidad por línea:</strong> 340.000 kg/año</li>
+                        <li><strong>Flujo másico por línea:</strong> 10,78 kg/s</li>
+                        <li><strong>Sistema de recirculación:</strong> Agua calentada (35°C) se reutiliza en el proceso de generación de ácido</li>
+                    </ul>
+                </div>
+
+                <h3>Concentración del Ácido Sulfúrico:</h3>
+                <div class="warning-box">
+                    <strong>⚠️ Importante:</strong> El diseño está específicamente calculado para <strong>ácido sulfúrico al 20% de concentración</strong>. Esta concentración determina:
+                    <ul>
+                        <li>Propiedades físicas del fluido (densidad: 1840 kg/m³, viscosidad: 0,0006 kg/m·s)</li>
+                        <li>Tasa de corrosión del material 904L (0,1 mm/año)</li>
+                        <li>Temperatura máxima de operación segura</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- HISTORIA Y CLASIFICACIÓN -->
+            <div class="section">
+                <h2>2. Historia y Clasificación de Intercambiadores</h2>
+                
+                <h3>Evolución Histórica:</h3>
+                <div class="info-card">
+                    <p><strong>📅 Origen (1852):</strong> Inventor <strong>Ericsson</strong> desarrolla el primer intercambiador tubo-carcasa para condensar vapor en navíos fluviales durante la segunda revolución industrial.</p>
+                    <p><strong>Evolución:</strong> Materiales iniciales de baja calidad (aceros de grano grueso, aceros dulces 0.05-0.25% C) → Materiales modernos optimizados con estudios metalúrgicos avanzados.</p>
+                </div>
+
+                <h3>Tipos de Intercambiadores:</h3>
+                
+                <div class="two-column">
+                    <div class="spec-card">
+                        <h4>🔹 Intercambiadores Concéntricos</h4>
+                        <p><strong>Diseño:</strong> Doble tubo concéntrico</p>
+                        <p><strong>Aplicación:</strong> Altas presiones (675-55 atm, 684.6 bar máx) y temperaturas (hasta 600°C)</p>
+                        <p><strong>Configuración:</strong> Módulos en serie verticalmente</p>
+                    </div>
+                    
+                    <div class="spec-card">
+                        <h4>🔹 Intercambiadores de Placas (PHE)</h4>
+                        <p><strong>Diseño:</strong> Láminas rectangulares corrugadas</p>
+                        <p><strong>Ventaja:</strong> Alta eficiencia con flujo a contracorriente</p>
+                        <p><strong>Configuración:</strong> Fluidos alternados entre placas</p>
+                    </div>
+                    
+                    <div class="spec-card">
+                        <h4>🔹 Intercambiadores en Espiral (SHE)</h4>
+                        <p><strong>Diseño:</strong> Láminas enrolladas paralelas</p>
+                        <p><strong>Aplicación:</strong> Fluidos viscosos, lodos, suspensiones</p>
+                        <p><strong>Ventaja:</strong> Generan turbulencia mejorando transferencia</p>
+                    </div>
+                    
+                    <div class="spec-card">
+                        <h4>🔹 Intercambiadores Compactos</h4>
+                        <p><strong>Diseño:</strong> Placas corrugadas en ángulos rectos</p>
+                        <p><strong>Aplicación:</strong> Gases y fluidos con bajo coeficiente de transferencia</p>
+                        <p><strong>Ventaja:</strong> Máxima área de contacto</p>
+                    </div>
+                    
+                    <div class="spec-card">
+                        <h4>🔹 Regenerativos Fijos</h4>
+                        <p><strong>Diseño:</strong> Láminas concéntricas que almacenan calor</p>
+                        <p><strong>Aplicación:</strong> Plantas de cogeneración</p>
+                        <p><strong>Función:</strong> Precalentar aire de combustión</p>
+                    </div>
+                    
+                    <div class="spec-card">
+                        <h4>🔹 Tubo-Carcasa (Este proyecto)</h4>
+                        <p><strong>Variantes:</strong> Cabezal flotante, tubos en U, cabezal fijo</p>
+                        <p><strong>Aplicación:</strong> Más versátil y utilizado industrialmente</p>
+                        <p><strong>Ventaja:</strong> Múltiples configuraciones posibles</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NORMATIVA DETALLADA -->
+            <div class="section">
+                <h2>3. Marco Normativo Completo</h2>
+                
+                <h3>Jerarquía Normativa:</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h4>Nivel 1: Directiva Europea 2014/68/CE</h4>
+                        <p>Armonización de legislaciones de Estados miembros UE sobre equipos a presión</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>Nivel 2: Real Decreto 709/2015 (España)</h4>
+                        <p>Transposición española de la Directiva 2014/68/CE (sustituye Directiva 97/23/CE)</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>Nivel 3: Códigos de Diseño</h4>
+                        <p>ASME VIII División I (diseño mecánico) + TEMA (intercambiadores específicos)</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>Nivel 4: Normas de Materiales y Soldadura</h4>
+                        <p>ASME II (materiales), UNE-EN 10028, UNE-EN 15608, ISO 15614/15609/9606</p>
+                    </div>
+                </div>
+
+                <h3>Categorización Detallada del Equipo:</h3>
+                
+                <div class="info-card">
+                    <h4>Variables para Categorización:</h4>
+                    <ol>
+                        <li><strong>Tipo de equipo:</strong> Recipiente (carcasa) y Tubería (tubos)</li>
+                        <li><strong>Grupo de fluido:</strong>
+                            <ul>
+                                <li>Grupo 1 (peligroso): Ácido sulfúrico 20% - Corrosivo</li>
+                                <li>Grupo 2 (no peligroso): Agua</li>
+                            </ul>
+                        </li>
+                        <li><strong>Estado del fluido:</strong> Ambos en estado líquido a temperatura de diseño</li>
+                        <li><strong>Presión y volumen:</strong> Según cuadros de evaluación RD 709/2015</li>
+                    </ol>
+                </div>
+
+                <h3>Análisis de Categorización:</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Componente</th>
+                            <th>Tipo Equipo</th>
+                            <th>PS (atm)</th>
+                            <th>Volumen (L)</th>
+                            <th>Grupo Fluido</th>
+                            <th>PS×V (bar·L)</th>
+                            <th>Categoría</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Carcasa</td>
+                            <td>Recipiente</td>
+                            <td>17,76</td>
+                            <td>603</td>
+                            <td>Grupo 2</td>
+                            <td>10.710</td>
+                            <td>I</td>
+                        </tr>
+                        <tr>
+                            <td>Tubos</td>
+                            <td>Tubería</td>
+                            <td>14,8</td>
+                            <td>157,53</td>
+                            <td>Grupo 1</td>
+                            <td>2.331</td>
+                            <td>II</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight-box">
+                    <strong>📋 Resultado Final:</strong> Categoría II (se toma la más restrictiva)<br>
+                    <strong>📋 Módulo Seleccionado:</strong> Módulo G (Conformidad basada en verificación por unidad)<br>
+                    <strong>📋 Justificación:</strong> Aunque por normativa correspondería Módulo A2, se elige G para garantizar máxima calidad y permitir exigencias del cliente
+                </div>
+
+                <h3>Características del Módulo G:</h3>
+                <div class="info-card">
+                    <ul>
+                        <li>✅ Expediente de diseño revisado por Organismo Notificado</li>
+                        <li>✅ Certificado de evaluación específica de materiales</li>
+                        <li>✅ Expediente de fabricación/calidad revisado</li>
+                        <li>✅ Verificación final in situ (prueba hidráulica, control dimensional, trazabilidad)</li>
+                        <li>✅ Emisión de certificado Módulo G</li>
+                        <li>✅ Marcado CE final</li>
+                    </ul>
+                </div>
+
+                <h3>Normativas de Materiales:</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Norma</th>
+                            <th>Ámbito</th>
+                            <th>Contenido</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>UNE-EN 10028-2</td>
+                            <td>Aceros al carbono</td>
+                            <td>Composición química, características mecánicas, tratamientos térmicos, ensayos</td>
+                        </tr>
+                        <tr>
+                            <td>UNE-EN 10028-7</td>
+                            <td>Aceros inoxidables</td>
+                            <td>Composición química, resistencia corrosión intergranular, energía flexión por choque</td>
+                        </tr>
+                        <tr>
+                            <td>UNE-EN 15608</td>
+                            <td>Agrupamiento materiales</td>
+                            <td>Sistema uniforme para soldeo, tratamiento térmico, conformado y ENDs</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- MATERIALES DETALLADO -->
+            <div class="section">
+                <h2>4. Análisis Exhaustivo de Materiales</h2>
+                
+                <h3>Aceros al Carbono (A516 Gr.70):</h3>
+                <div class="info-card">
+                    <h4>📊 Diagrama Fe-C y Microestructuras:</h4>
+                    <p><strong>Rango de carbono:</strong> 0,02% - 2% (útil industrial)</p>
+                    <p><strong>Microestructura A516:</strong> Ferrita + Perlita (bajo carbono, enfriamiento lento)</p>
+                    <p><strong>Clasificación:</strong></p>
+                    <ul>
+                        <li>Aceros dulces: &lt;0,25% C</li>
+                        <li>Aceros semidulces: 0,25-0,45% C</li>
+                        <li>Aceros duros: 0,55-2% C</li>
+                    </ul>
+                </div>
+
+                <div class="formula">
+<strong>Curvas TTT (Transformación-Tiempo-Temperatura):</strong>
+Factor clave: Tiempo de enfriamiento determina microestructura final
+Variables: Temperatura, tiempo, velocidad de enfriamiento
+Objetivo: Propiedades mecánicas requeridas por diseño
+                </div>
+
+                <h3>Propiedades Mecánicas Completas A516 Gr.70:</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Propiedad</th>
+                            <th>Valor</th>
+                            <th>Unidad</th>
+                            <th>Temperatura</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Límite Elástico (Re)</td>
+                            <td>260</td>
+                            <td>MPa</td>
+                            <td>Ambiente y 138°C</td>
+                        </tr>
+                        <tr>
+                            <td>Tensión Máxima Admisible (S)</td>
+                            <td>138</td>
+                            <td>MPa</td>
+                            <td>138°C operación</td>
+                        </tr>
+                        <tr>
+                            <td>Resistencia a Tracción (Rm)</td>
+                            <td>485</td>
+                            <td>MPa</td>
+                            <td>Ambiente</td>
+                        </tr>
+                        <tr>
+                            <td>Alargamiento</td>
+                            <td>17</td>
+                            <td>%</td>
+                            <td>Antes de rotura</td>
+                        </tr>
+                        <tr>
+                            <td>Ductilidad</td>
+                            <td>≥14</td>
+                            <td>%</td>
+                            <td>Mínimo ASME</td>
+                        </tr>
+                        <tr>
+                            <td>Energía Flexión Choque (ISO V)</td>
+                            <td>≥27</td>
+                            <td>J</td>
+                            <td>≤20°C</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Aceros Inoxidables (A240 TP 904L):</h3>
+                <div class="success-box">
+                    <strong>🔬 Composición Química Especializada:</strong><br>
+                    • <strong>Cromo (Cr):</strong> 19-23% - Forma capa pasiva de óxido protector<br>
+                    • <strong>Níquel (Ni):</strong> 23-28% - Resistencia en caliente, mejora soldabilidad<br>
+                    • <strong>Molibdeno (Mo):</strong> 4-5% - Resistencia corrosión en medio húmedo<br>
+                    • <strong>Cobre (Cu):</strong> 1-2% - Resistencia a ácidos (clave para H₂SO₄)<br>
+                    • <strong>Silicio (Si) y Aluminio (Al):</strong> Resistencia oxidación alta temperatura
+                </div>
+
+                <h3>Propiedades Mecánicas A904L:</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Propiedad</th>
+                            <th>Valor</th>
+                            <th>Unidad</th>
+                            <th>Temperatura</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Límite Elástico (Re)</td>
+                            <td>215</td>
+                            <td>MPa</td>
+                            <td>Ambiente</td>
+                        </tr>
+                        <tr>
+                            <td>Tensión Máxima Admisible (S)</td>
+                            <td>124</td>
+                            <td>MPa</td>
+                            <td>Temperatura operación</td>
+                        </tr>
+                        <tr>
+                            <td>Resistencia a Tracción (Rm)</td>
+                            <td>490</td>
+                            <td>MPa</td>
+                            <td>Ambiente</td>
+                        </tr>
+                        <tr>
+                            <td>Alargamiento</td>
+                            <td>&lt;35</td>
+                            <td>%</td>
+                            <td>Alta ductilidad</td>
+                        </tr>
+                        <tr>
+                            <td>Corrosión en H₂SO₄ 20%</td>
+                            <td>0,1</td>
+                            <td>mm/año</td>
+                            <td>70°C máxima</td>
+                        </tr>
+                        <tr>
+                            <td>Grupo UNE-EN 15608</td>
+                            <td>10.2</td>
+                            <td>-</td>
+                            <td>Austeno-ferrítico alto Cr</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Justificación Técnica 904L:</h3>
+                <div class="info-card">
+                    <p><strong>Gráfica Temperatura vs Concentración H₂SO₄:</strong></p>
+                    <ul>
+                        <li>✅ Para 20% concentración a 70°C: Corrosión 0,1 mm/año (zona segura)</li>
+                        <li>✅ Espesor tubos 2,11 mm → Vida útil = 2,11/0,1 = <strong>21 años</strong></li>
+                        <li>✅ Cambio preventivo recomendado: 20,5 años (margen 6 meses)</li>
+                        <li>⚠️ A temperaturas &gt;90°C o concentraciones &gt;30%: Corrosión aumenta exponencialmente</li>
+                    </ul>
+                </div>
+
+                <h3>Otros Materiales Críticos:</h3>
+                
+                <h4>🔩 Bridas y Elementos de Unión:</h4>
+                <div class="info-card">
+                    <ul>
+                        <li><strong>Bridas planas EN-1092-1 Tipo 01 PN25:</strong> Conexión carcasa-cabezales</li>
+                        <li><strong>Bridas de cuello EN-1092-1 Tipo 11 PN25:</strong> Unión carcasa-cabezal flotante</li>
+                        <li><strong>Bridas de cuello DIN 2634 PN25:</strong> Tubos de conexión a carcasa</li>
+                        <li><strong>Tornillos hexagonales DIN 931 8.8:</strong> Fijación de bridas</li>
+                        <li><strong>Tuercas hexagonales DIN 934:</strong> Referencia 07210-33</li>
+                    </ul>
+                </div>
+
+                <h4>🛡️ Juntas de Estanqueidad:</h4>
+                <div class="success-box">
+                    <strong>Material: PTFE Expandido</strong><br>
+                    • <strong>Rango de temperatura:</strong> -298°C a 260°C<br>
+                    • <strong>Resistencia química:</strong> Ácidos fuertes, disolventes, hidrocarburos<br>
+                    • <strong>Espesor:</strong> 2 mm<br>
+                    • <strong>Función:</strong> Aislamiento de compartimentos y prevención de fugas<br>
+                    • <strong>Absorción de vibraciones:</strong> Protege contra fatiga de materiales
+                </div>
+
+                <h4>⚙️ Elementos Estructurales:</h4>
+                <div class="info-card">
+                    <p><strong>Tirantes:</strong> 12 barras de 14 mm de diámetro</p>
+                    <ul>
+                        <li>Longitud: 3500-3650 mm</li>
+                        <li>Función: Rigidez del haz de tubos</li>
+                        <li>Conexión: Pantalla estacionaria hasta deflectores transversales</li>
+                    </ul>
+                    <p><strong>Apoyos:</strong> 3 estructuras con viga IPN-240</p>
+                    <ul>
+                        <li>Distancias: 1230 y 1290 mm respecto al apoyo central</li>
+                        <li>Altura: 500 mm en punto de tangencia</li>
+                        <li>Plancha superior: Distribución de cargas</li>
+                        <li>Plancha inferior: Estabilidad del conjunto (9,5 mm espesor)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SOLDADURAS Y FABRICACIÓN -->
+            <div class="section">
+                <h2>5. Procesos de Soldadura y Fabricación</h2>
+                
+                <h3>Tipos de Soldadura Implementados:</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Componente</th>
+                            <th>Tipo de Soldadura</th>
+                            <th>Modalidad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Tubos - Bridas de cuello</td>
+                            <td>BW (A tope)</td>
+                            <td>En continuo</td>
+                        </tr>
+                        <tr>
+                            <td>Cabezal fijo y flotante - Bridas planas</td>
+                            <td>FW (En ángulo)</td>
+                            <td>En continuo</td>
+                        </tr>
+                        <tr>
+                            <td>Carcasa - Fondos Koppler</td>
+                            <td>BW (A tope)</td>
+                            <td>En continuo</td>
+                        </tr>
+                        <tr>
+                            <td>Parte cilíndrica cabezales - Carcasa</td>
+                            <td>FW (En ángulo)</td>
+                            <td>En continuo</td>
+                        </tr>
+                        <tr>
+                            <td>Apoyos - Carcasa</td>
+                            <td>Por puntos</td>
+                            <td>A tramos</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Métodos de Soldeo Aplicables:</h3>
+                <div class="two-column">
+                    <div class="spec-card">
+                        <h4>🔧 GTAW (TIG)</h4>
+                        <p><strong>Aplicación:</strong> Acero inoxidable 904L</p>
+                        <p><strong>Ventajas:</strong> Alta precisión y calidad</p>
+                        <p><strong>Gas:</strong> Argón puro</p>
+                        <p><strong>Electrodo:</strong> Tungsteno no consumible</p>
+                    </div>
+                    
+                    <div class="spec-card">
+                        <h4>🔧 SMAW</h4>
+                        <p><strong>Aplicación:</strong> Acero al carbono A516</p>
+                        <p><strong>Ventajas:</strong> Simplicidad y versatilidad</p>
+                        <p><strong>Electrodo:</strong> Revestido</p>
+                        <p><strong>Escoria:</strong> Protección durante enfriamiento</p>
+                    </div>
+                    
+                    <div class="spec-card">
+                        <h4>🔧 GMAW (MIG/MAG)</h4>
+                        <p><strong>Aplicación:</strong> Metales ferrosos y no ferrosos</p>
+                        <p><strong>Modalidad:</strong> Semiautomática/automática</p>
+                        <p><strong>Gas MIG:</strong> Argón o Helio</p>
+                        <p><strong>Gas MAG:</strong> CO₂ o mezcla Ar-CO₂</p>
+                    </div>
+                    
+                    <div class="spec-card">
+                        <h4>🔧 SAW</h4>
+                        <p><strong>Aplicación:</strong> Grandes espesores</p>
+                        <p><strong>Ventajas:</strong> Altos regímenes de deposición</p>
+                        <p><strong>Modalidad:</strong> Automático</p>
+                        <p><strong>Característica:</strong> Arco sumergido en fundente</p>
+                    </div>
+                </div>
+
+                <h3>Control de Calidad - ENDs:</h3>
+                <div class="info-card">
+                    <h4>Ensayos Volumétricos:</h4>
+                    <ul>
+                        <li><strong>Radiografía:</strong> Detección de poros, escorias, falta de penetración</li>
+                        <li><strong>Ultrasonidos:</strong> Análisis ZAT, espesores 8-200 mm</li>
+                    </ul>
+                    <h4>Ensayos Superficiales:</h4>
+                    <ul>
+                        <li><strong>Líquidos Penetrantes:</strong> Detección grietas y pliegos superficiales</li>
+                        <li><strong>Partículas Magnéticas:</strong> Solo materiales ferromagnéticos</li>
+                    </ul>
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Defectos Comunes a Vigilar:</strong>
+                    <ul>
+                        <li>Poros: Burbujas de gas atrapado</li>
+                        <li>Escorias: Material no metálico atrapado</li>
+                        <li>ZAT (Zona Afectada Térmicamente): Cambios por calor</li>
+                        <li>Falta de penetración: Soldadura incompleta</li>
+                        <li>Grietas: Longitudinales o transversales</li>
+                        <li>Socavado: Sobre-dilución del material de aporte</li>
+                    </ul>
+                </div>
+
+                <h3>Normativas de Soldadura:</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Norma</th>
+                            <th>Descripción</th>
+                            <th>Aplicación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>UNE-EN ISO 15614</td>
+                            <td>PQR - Registro de Cualificación del Procedimiento</td>
+                            <td>Características dimensionales de bordes</td>
+                        </tr>
+                        <tr>
+                            <td>UNE-EN ISO 15609</td>
+                            <td>WPS - Especificación del Procedimiento</td>
+                            <td>Dimensiones de probeta de ensayo</td>
+                        </tr>
+                        <tr>
+                            <td>UNE-EN ISO 9606</td>
+                            <td>WPQ - Cualificación de Habilidad del Soldador</td>
+                            <td>Rangos de espesores cualificados</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PRUEBAS Y MANTENIMIENTO -->
+            <div class="section">
+                <h2>6. Pruebas Hidráulicas y Mantenimiento</h2>
+                
+                <h3>Presiones de Prueba Hidráulica:</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Componente</th>
+                            <th>Directiva 2014/68/CE</th>
+                            <th>ASME VIII DIV I</th>
+                            <th>PMP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Carcasa</td>
+                            <td>25,4 atm</td>
+                            <td>23 atm</td>
+                            <td>98,6 atm</td>
+                        </tr>
+                        <tr>
+                            <td>Tubos</td>
+                            <td>17 atm</td>
+                            <td>21,7 atm</td>
+                            <td>289 atm</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight-box">
+                    <strong>📋 Procedimiento de Prueba Hidráulica:</strong><br>
+                    • Duración: 20 minutos mínimo (RD 709/2015)<br>
+                    • Medio: Agua a temperatura ambiente<br>
+                    • Verificación: Sin fugas ni deformaciones<br>
+                    • Monitoreo: Manómetro de precisión<br>
+                    • Inspección: Organismo Notificado in situ
+                </div>
+
+                <h3>Plan de Mantenimiento:</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h4>Inspecciones Periódicas</h4>
+                        <p>• Control dimensional con palpador<br>
+                        • Verificación de espesores<br>
+                        • ENDs en soldaduras críticas<br>
+                        • Comprobación de fugas</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>Vida Útil de Componentes</h4>
+                        <p>• Tubos 904L: 21 años (corrosión 0,1 mm/año)<br>
+                        • Cambio preventivo: 20,5 años<br>
+                        • Espesor inicial tubos: 2,11 mm<br>
+                        • Cálculo: t/corrosión anual = vida útil</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>Protocolo de Parada</h4>
+                        <p>1. Desconexión de línea de ácido<br>
+                        2. Limpieza completa con agua<br>
+                        3. Espera hasta temperatura ambiente<br>
+                        4. Inicio operaciones de mantenimiento</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>Prohibiciones de Seguridad</h4>
+                        <p>❌ Reparaciones con equipo en funcionamiento<br>
+                        ❌ Inspecciones a temperaturas elevadas<br>
+                        ❌ Uso fuera de parámetros de diseño</p>
+                    </div>
+                </div>
+
+                <h3>Restricciones de Uso:</h3>
+                <div class="warning-box">
+                    <strong>⚠️ CONDICIONES CRÍTICAS:</strong>
+                    <ul>
+                        <li>Concentración ácido sulfúrico: <strong>EXACTAMENTE 20%</strong></li>
+                        <li>Temperatura máxima operación: <strong>70°C</strong></li>
+                        <li>Flujo másico por línea: <strong>10,78 kg/s</strong></li>
+                        <li>Presión operación carcasa: <strong>≤17,76 atm</strong></li>
+                        <li>Presión operación tubos: <strong>≤14,8 atm</strong></li>
+                    </ul>
+                    <p><strong>⚠️ Cualquier uso fuera de estos parámetros requiere consulta con Organismo Notificado y fabricante</strong></p>
+                </div>
+            </div>
+
+            <!-- ESTUDIO ECONÓMICO -->
+            <div class="section">
+                <h2>7. Análisis Económico</h2>
+                
+                <h3>Desglose de Costes:</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Concepto</th>
+                            <th>Detalle</th>
+                            <th>Coste (€)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td rowspan="6"><strong>Materiales</strong></td>
+                            <td>Carcasa A516 Gr.70</td>
+                            <td>52,7</td>
+                        </tr>
+                        <tr>
+                            <td>Cabezal Fijo A240 TP 904L</td>
+                            <td>5,5</td>
+                        </tr>
+                        <tr>
+                            <td>Cabezal Flotante A240 TP 904L</td>
+                            <td>7,8</td>
+                        </tr>
+                        <tr>
+                            <td>Tornillos DIN 931 8.8</td>
+                            <td>5,2</td>
+                        </tr>
+                        <tr>
+                            <td>Tuercas DIN 934</td>
+                            <td>1,2</td>
+                        </tr>
+                        <tr>
+                            <td>Portes y transporte</td>
+                            <td>2.000</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><strong>Subtotal Materiales</strong></td>
+                            <td><strong>2.150,8</strong></td>
+                        </tr>
+                        <tr>
+                            <td rowspan="2"><strong>Fabricación</strong></td>
+                            <td>6 Operarios (7 días × 8h)</td>
+                            <td>876</td>
+                        </tr>
+                        <tr>
+                            <td>2 Soldadores (2 días × 3h)</td>
+                            <td>93</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><strong>Subtotal Fabricación</strong></td>
+                            <td><strong>969</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Certificación</strong></td>
+                            <td>Gestión Organismo Notificado</td>
+                            <td><strong>900</strong></td>
+                        </tr>
+                        <tr style="background: #667eea; color: white; font-weight: bold;">
+                            <td colspan="2">COSTE TOTAL FINAL</td>
+                            <td>4.072 €</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Retorno de Inversión:</h3>
+                <div class="success-box">
+                    <strong>💰 Beneficio Anual de Producción:</strong> 5.450 €<br><br>
+                    <strong>📊 Cálculo de Amortización:</strong><br>
+                    • Tiempo = (4.072 € / 5.450 €) × 12 meses = <strong>8,97 meses</strong><br>
+                    • <strong>Período de amortización: 9 meses</strong><br>
+                    • Capacidad anual por línea: 340.000 kg ácido sulfúrico<br>
+                    • Precio mercado: 44 €/1,5 L (H₂SO₄ 20%)<br><br>
+                    <strong>✅ Conclusión: Equipo completamente amortizado en menos de 1 año</strong>
+                </div>
+
+                <h3>Programa de Puntos de Inspección (PPI):</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Etapa</th>
+                            <th>Días Laborables</th>
+                            <th>Responsable</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cálculos y Planos</td>
+                            <td>1-3</td>
+                            <td>Ingeniería</td>
+                        </tr>
+                        <tr>
+                            <td>Recepción de Materiales</td>
+                            <td>3-4</td>
+                            <td>Control Calidad</td>
+                        </tr>
+                        <tr>
+                            <td>Inspección Materiales (ON)</td>
+                            <td>4-5</td>
+                            <td>Organismo Notificado</td>
+                        </tr>
+                        <tr>
+                            <td>Trabajo de Conformado</td>
+                            <td>5-9</td>
+                            <td>Taller Mecánico</td>
+                        </tr>
+                        <tr>
+                            <td>Trabajo de Soldadura</td>
+                            <td>9-11</td>
+                            <td>Soldadores Cualificados</td>
+                        </tr>
+                        <tr>
+                            <td>Control Calidad Soldaduras (ENDs)</td>
+                            <td>11-13</td>
+                            <td>Laboratorio END</td>
+                        </tr>
+                        <tr>
+                            <td>Inspección Final (ON)</td>
+                            <td>13-14</td>
+                            <td>Organismo Notificado</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CONCLUSIONES FINALES -->
+            <div class="section">
+                <h2>8. Conclusiones y Recomendaciones</h2>
+                
+                <div class="highlight-box">
+                    <strong>🎯 CONCLUSIONES PRINCIPALES:</strong>
+                    <ol style="margin-top: 15px;">
+                        <li><strong>Diseño Optimizado:</strong> Configuración 1-2 con cabezal flotante permite expansión térmica sin tensiones excesivas</li>
+                        <li><strong>Materiales Apropiados:</strong> A516 Gr.70 para carcasa y A240 TP 904L para contacto con ácido garantizan 21 años de vida útil</li>
+                        <li><strong>Cumplimiento Normativo:</strong> Categoría II según RD 709/2015, certificación mediante Módulo G</li>
+                        <li><strong>Eficiencia Térmica:</strong> Efectividad ε = 0,63, enfriamiento de 70°C a 35°C con pérdidas de carga mínimas</li>
+                        <li><strong>Viabilidad Económica:</strong> Amortización en 9 meses, ROI del 34% anual</li>
+                        <li><strong>Seguridad:</strong> Análisis de riesgos exhaustivo, válvulas de seguridad, materiales resistentes a corrosión</li>
+                    </ol>
+                </div>
+
+                <h3>Recomendaciones Operativas:</h3>
+                <div class="info-card">
+                    <ul>
+                        <li>✓ Monitoreo continuo de temperatura y presión</li>
+                        <li>✓ Inspecciones periódicas cada 6 meses durante primeros 2 años</li>
+                        <li>✓ Cambio preventivo de tubos a los 20,5 años</li>
+                        <li>✓ Mantenimiento de registros de operación (temperatura, presión, caudal)</li>
+                        <li>✓ Capacitación del personal en protocolos de parada de emergencia</li>
+                        <li>✓ Análisis trimestral de muestras de ácido para verificar concentración</li>
+                        <li>✓ Limpieza química anual para prevenir incrustaciones</li>
+                    </ul>
+                </div>
+
+                <h3>Referencias Técnicas Clave:</h3>
+                <div class="two-column">
+                    <div class="spec-card">
+                        <h4>📚 Códigos de Diseño</h4>
+                        <p>• ASME VIII División I<br>
+                        • TEMA 8ª Edición<br>
+                        • ASME II (Materiales)</p>
+                    </div>
+                    <div class="spec-card">
+                        <h4>📋 Normativa Europea</h4>
+                        <p>• RD 709/2015<br>
+                        • Directiva 2014/68/CE<br>
+                        • UNE-EN 10028-2, 7</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            <h3>📄 UNIVERSIDAD POLITÉCNICA DE MADRID</h3>
+            <p>Escuela Técnica Superior de Ingenieros de Minas y Energía</p>
+            <p><strong>Proyecto Fin de Grado:</strong> Diseño de Intercambiador de Calor Tubos-Carcasa (1-2)</p>
+            <p><strong>Autor:</strong> Óscar Mariño Díaz | <strong>Tutor:</strong> José Ángel Sanchidrián | <strong>Cotutor:</strong> Javier de la Puente Robles</p>
+            <p style="margin-top: 20px; font-size: 0.9em;">Marzo 2018, este archivo fue hecho por: Omar Jafet Santiago Rodriguez y Joyce Bonora Promotor</p>
+        </footer>
+    </div>
+</body>
+</html>
